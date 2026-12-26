@@ -6,6 +6,7 @@ URGENT_DAYS_LEFT = 3
 DROP_LIMIT = 0.30
 DROP_MIN_ORDERS = 5
 LOSS_DAYS = 7
+MAX_SHOWN = 5
 
 
 @dataclass(frozen=True)
