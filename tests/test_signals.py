@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from loader import Product, Sale, load
-from signals import analyze
+from signals import analyze, describe
 
 DATA = Path(__file__).parent.parent / "data"
 
@@ -25,14 +25,18 @@ def analyze_mug(*days, lead_days=7):
 
 def test_project_data(found):
     assert [(f.sku, round(f.loss)) for f in found] == [
-        ("NOJ-5PR", 46345), ("SHTORY-150", 26557), ("KRUZHKA-350", 21576),
-        ("BOX-30L", 19058), ("VAZA-ST20", 8553), ("SKOV-26", 8021), ("KRYUCHKI-6", 2753)]
-    assert {f.sku for f in found if f.urgent} == {"KRUZHKA-350", "BOX-30L", "VAZA-ST20", "KRYUCHKI-6"}
+        ("LAMPA-SB12", 48852), ("NOJ-5PR", 40893), ("SHTORY-150", 26557), ("KRUZHKA-350", 19354),
+        ("BOX-30L", 19058), ("KOVRIK-6090", 18886), ("POL-5090-GR", 13197), ("VAZA-ST20", 8553),
+        ("SKOV-26", 8021), ("KRYUCHKI-6", 2753)]
+    assert {f.sku for f in found if f.urgent} == {"NOJ-5PR", "KRUZHKA-350", "BOX-30L", "VAZA-ST20", "KRYUCHKI-6"}
 
 
 def test_kinds(found):
     assert {f.sku: f.kinds for f in found} == {
+        "LAMPA-SB12": {"stock"},
         "NOJ-5PR": {"stock"},
+        "KOVRIK-6090": {"stock"},
+        "POL-5090-GR": {"stock"},
         "SHTORY-150": {"drop"},
         "KRUZHKA-350": {"ads", "stock"},
         "BOX-30L": {"stock"},
@@ -73,8 +77,29 @@ def test_ads_at_exactly_15_percent_are_fine():
     assert analyze_mug((7, 105, 1000), (7, 105, 1000), (7, 105, 1000)) == []
 
 
-def test_stock_that_lasts_until_delivery_is_fine():
-    assert analyze_mug((10, 0, 80), (10, 0, 70)) == []
+def test_reminds_to_order_five_days_ahead():
+    [mug] = analyze_mug((10, 0, 160), (10, 0, 150), lead_days=10)
+    assert mug.kinds == {"stock"}
+    assert not mug.urgent
+    # заказ через неделю приедет на 17-й день: 2 дня без товара по 10 заказов
+    assert mug.loss == pytest.approx(2 * 10 * 45)
+    assert describe(mug) == ["Остатка на 15 дн., поставка идёт 10 дн. Пора заказывать."]
+
+
+def test_too_early_to_order():
+    assert analyze_mug((10, 0, 170), (10, 0, 160), lead_days=10) == []
+
+
+def test_late_order_is_urgent():
+    [mug] = analyze_mug((10, 0, 30), (10, 0, 20), lead_days=10)
+    assert mug.urgent
+    assert mug.loss == pytest.approx(7 * 10 * 45)
+    assert describe(mug) == ["Остатка на 2 дн., поставка идёт 10 дн. Около 8 дн. будем без товара."]
+
+
+def test_stock_for_exactly_the_delivery_time_is_not_late():
+    [mug] = analyze_mug((10, 0, 110), (10, 0, 100), lead_days=10)
+    assert not mug.urgent
 
 
 @pytest.mark.parametrize(("last_day", "is_drop"), [(14, True), (15, False)])

@@ -1,8 +1,9 @@
+import math
 from collections import defaultdict
 from dataclasses import dataclass
 
 AD_SHARE_LIMIT = 0.15
-URGENT_DAYS_LEFT = 3
+ORDER_AHEAD_DAYS = 5
 DROP_LIMIT = 0.30
 DROP_MIN_ORDERS = 5
 LOSS_DAYS = 7
@@ -21,6 +22,10 @@ class Finding:
     lead_days: int
     drop: float | None
     out_of_stock: bool
+
+    @property
+    def order_is_late(self) -> bool:
+        return "stock" in self.kinds and self.days_left < self.lead_days
 
 
 def analyze(sales, products) -> list[Finding]:
@@ -46,12 +51,16 @@ def describe(finding) -> list[str]:
         else:
             stock = f"Остатка на {int(finding.days_left)} дн."
         facts.append(f"{stock}, поставка идёт {finding.lead_days} дн.")
+        if not finding.order_is_late:
+            facts[-1] += " Пора заказывать."
+        elif not finding.out_of_stock:
+            facts[-1] += f" Около {math.ceil(finding.lead_days - finding.days_left)} дн. будем без товара."
     if "ads" in finding.kinds:
         if finding.ad_share is None:
             facts.append("Реклама идёт, продаж нет.")
         else:
             facts.append(f"Реклама {finding.ad_share:.0%} выручки.")
-    elif finding.out_of_stock and finding.ad_share != 0:
+    elif finding.order_is_late and finding.ad_share != 0:
         facts.append("Реклама не выключена.")
     if "drop" in finding.kinds:
         facts.append(f"Заказов на {finding.drop:.0%} меньше обычного.")
@@ -76,10 +85,12 @@ def _check_product(product, days):
 
     daily_orders = _average_orders(days)
     days_left = last.stock / daily_orders if daily_orders else None
-    if days_left is not None and days_left < product.lead_days:
+    if days_left is not None and days_left <= product.lead_days + ORDER_AHEAD_DAYS:
         kinds.add("stock")
-        losses.append((product.lead_days - days_left) * daily_orders * unit_profit)
-        urgent = urgent or days_left < URGENT_DAYS_LEFT
+        # Сколько дней продаж добавит к простою ещё одна неделя без заказа.
+        lost_days = min(LOSS_DAYS, product.lead_days + LOSS_DAYS - days_left)
+        losses.append(lost_days * daily_orders * unit_profit)
+        urgent = urgent or days_left < product.lead_days
 
     drop = None
     usual_orders = _average_orders(days[:-1])

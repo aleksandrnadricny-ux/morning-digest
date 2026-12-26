@@ -60,7 +60,7 @@ def _product_text(finding, advice, streak):
     lines = [f"{finding.sku} {finding.name}" + (f": {', '.join(marks)}" if marks else "")]
     lines.append(" ".join(describe(finding)))
     if finding.loss:
-        lines.append(f"Риск: около {_money(finding.loss)} прибыли")
+        lines.append(f"Риск за неделю: около {_money(finding.loss)} прибыли")
     lines.append(f"→ {advice.action.capitalize()}. {advice.reason}")
     return "\n".join(lines)
 

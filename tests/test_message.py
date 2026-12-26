@@ -21,14 +21,14 @@ def found():
 
 
 def test_digest(found):
-    text = render(DAY, found, advise(found, {}), {"KRUZHKA-350": 3, "NOJ-5PR": 1})
+    text = render(DAY, found, advise(found, {}), {"KRUZHKA-350": 3, "LAMPA-SB12": 1})
     assert "Сводка за 08.10.2026" in text
-    assert "Ещё 2: SKOV-26, KRYUCHKI-6" in text
-    assert """3. KRUZHKA-350 Кружка керамическая 350 мл: срочно, 3-й день подряд
-Остатка на 2 дн., поставка идёт 10 дн. Реклама 23% выручки.
-Риск: около 22 000 ₽ прибыли
+    assert "Ещё 5: KOVRIK-6090, POL-5090-GR, VAZA-ST20, SKOV-26, KRYUCHKI-6" in text
+    assert """4. KRUZHKA-350 Кружка керамическая 350 мл: срочно, 3-й день подряд
+Остатка на 2 дн., поставка идёт 10 дн. Около 8 дн. будем без товара. Реклама 23% выручки.
+Риск за неделю: около 19 000 ₽ прибыли
 → Заказать поставку и снизить рекламу.""" in text
-    assert "1. NOJ-5PR Набор ножей, 5 шт\n" in text
+    assert "1. LAMPA-SB12 Лампа настольная\n" in text
     assert "Товар закончился, поставка идёт 7 дн." in text
     assert "Заказов на 43% меньше обычного." in text
 

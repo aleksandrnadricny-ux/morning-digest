@@ -21,9 +21,9 @@ CHECK_CARD = "проверить карточку и цену"
 WATCH = "наблюдать"
 
 TEMPLATE_REASONS = {
-    ORDER: "Остатка не хватит до прихода поставки.",
+    ORDER: "Запас подходит к концу, а поставка едет не один день.",
     CUT_ADS: "Реклама стоит дороже, чем позволяют продажи.",
-    ORDER_AND_CUT_ADS: "Остатка не хватит до прихода поставки, а реклама продолжает тратить деньги.",
+    ORDER_AND_CUT_ADS: "Запаса не хватает, а реклама продолжает тратить деньги.",
     CHECK_CARD: "Заказы резко упали, хотя товар есть в наличии.",
 }
 
@@ -79,8 +79,8 @@ def advise(findings, settings) -> list[Advice]:
 def allowed_actions(finding) -> list[str]:
     actions = []
     if "stock" in finding.kinds:
-        sold_out_with_ads = finding.out_of_stock and finding.ad_share != 0
-        if "ads" in finding.kinds or sold_out_with_ads:
+        late_with_ads = finding.order_is_late and finding.ad_share != 0
+        if "ads" in finding.kinds or late_with_ads:
             actions.append(ORDER_AND_CUT_ADS)
         actions.append(ORDER)
     elif "ads" in finding.kinds:
