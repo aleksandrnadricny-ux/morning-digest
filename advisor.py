@@ -19,12 +19,17 @@ CUT_ADS = "снизить рекламу"
 ORDER_AND_CUT_ADS = "заказать поставку и снизить рекламу"
 CHECK_CARD = "проверить карточку и цену"
 WATCH = "наблюдать"
+CHECK_SALES = "проверить цену, карточку и отзывы"
+CHECK_SALES_AND_DISCOUNT = "проверить цену, карточку и отзывы, попробовать скидку"
+ACTIONS = [ORDER, CUT_ADS, ORDER_AND_CUT_ADS, CHECK_CARD, WATCH, CHECK_SALES, CHECK_SALES_AND_DISCOUNT]
 
 TEMPLATE_REASONS = {
     ORDER: "Запас подходит к концу, а поставка едет не один день.",
     CUT_ADS: "Реклама стоит дороже, чем позволяют продажи.",
     ORDER_AND_CUT_ADS: "Запаса не хватает, а реклама продолжает тратить деньги.",
     CHECK_CARD: "Заказы резко упали, хотя товар есть в наличии.",
+    CHECK_SALES: "Запас лежит дольше, чем рассчитывали.",
+    CHECK_SALES_AND_DISCOUNT: "Запас лежит дольше, чем рассчитывали.",
 }
 
 SCHEMA = {
@@ -36,7 +41,7 @@ SCHEMA = {
                 "type": "object",
                 "properties": {
                     "sku": {"type": "string"},
-                    "action": {"type": "string", "enum": [ORDER, CUT_ADS, ORDER_AND_CUT_ADS, CHECK_CARD, WATCH]},
+                    "action": {"type": "string", "enum": ACTIONS},
                     "reason": {"type": "string"},
                 },
                 "required": ["sku", "action", "reason"],
@@ -86,7 +91,11 @@ def allowed_actions(finding) -> list[str]:
         else:
             actions.append(ORDER)
     elif "ads" in finding.kinds:
-        actions += [CUT_ADS, CHECK_CARD]
+        actions.append(CUT_ADS)
+    if "slow" in finding.kinds:
+        return actions + [CHECK_SALES_AND_DISCOUNT if finding.can_discount else CHECK_SALES]
+    if "ads" in finding.kinds and "stock" not in finding.kinds:
+        actions.append(CHECK_CARD)
     if "drop" in finding.kinds:
         actions += [a for a in (CHECK_CARD, WATCH) if a not in actions]
     return actions

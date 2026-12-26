@@ -5,7 +5,8 @@ from dataclasses import dataclass
 AD_SHARE_LIMIT = 0.15
 ORDER_AHEAD_DAYS = 5
 DROP_LIMIT = 0.30
-DROP_MIN_ORDERS = 5
+MIN_MISSING_ORDERS = 5
+SLOW_FACTOR = 1.5
 LOSS_DAYS = 7
 MAX_SHOWN = 5
 
@@ -14,7 +15,7 @@ MAX_SHOWN = 5
 class Finding:
     sku: str
     name: str
-    kinds: set[str]  # ads, stock, drop
+    kinds: set[str]  # ads, stock, drop, slow
     urgent: bool
     loss: float
     ad_share: float | None
@@ -22,6 +23,8 @@ class Finding:
     lead_days: int
     drop: float | None
     out_of_stock: bool
+    plan_days: float | None = None
+    can_discount: bool = False
 
     @property
     def order_is_late(self) -> bool:
@@ -64,6 +67,16 @@ def describe(finding) -> list[str]:
         facts.append("Реклама не выключена.")
     if "drop" in finding.kinds:
         facts.append(f"Заказов на {finding.drop:.0%} меньше обычного.")
+    if "slow" in finding.kinds:
+        planned = f"запас ушёл бы за {int(finding.plan_days)} дн."
+        if "ads" in finding.kinds and finding.ad_share is None:
+            facts.append(f"По плану {planned}")
+        elif finding.days_left is None:
+            facts.append(f"Продаж нет, а по плану {planned}")
+        else:
+            facts.append(f"Продаётся хуже плана: {planned}, а хватит на {int(finding.days_left)} дн.")
+        if "ads" not in finding.kinds:
+            facts.append("Реклама идёт." if finding.ad_share else "Рекламы нет.")
     return facts
 
 
@@ -96,10 +109,18 @@ def _check_product(product, days):
     usual_orders = _average_orders(days[:-1])
     if usual_orders and last.stock > 0:
         missing = usual_orders - last.orders
-        if missing >= DROP_MIN_ORDERS and round(missing / usual_orders, 4) >= DROP_LIMIT:
+        if missing >= MIN_MISSING_ORDERS and round(missing / usual_orders, 4) >= DROP_LIMIT:
             kinds.add("drop")
             drop = missing / usual_orders
             losses.append(missing * unit_profit * LOSS_DAYS)
+
+    plan = product.plan_orders
+    if plan and last.stock > 0 and "stock" not in kinds:
+        days_in_stock = sum(d.stock > 0 for d in days)
+        missing = (plan - daily_orders) * days_in_stock
+        if plan >= round(daily_orders * SLOW_FACTOR, 9) and missing >= MIN_MISSING_ORDERS:
+            kinds.add("slow")
+            losses.append((plan - daily_orders) * unit_profit * LOSS_DAYS)
 
     return Finding(
         sku=product.sku,
@@ -112,6 +133,8 @@ def _check_product(product, days):
         lead_days=product.lead_days,
         drop=drop,
         out_of_stock=last.stock == 0,
+        plan_days=last.stock / plan if plan else None,
+        can_discount=unit_profit > 0,
     )
 
 

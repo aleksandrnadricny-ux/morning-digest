@@ -10,10 +10,11 @@ from signals import Finding
 SETTINGS = {"YANDEX_API_KEY": "test-key", "YANDEX_FOLDER_ID": "test-folder", "YANDEX_MODEL": "yandexgpt-5.1"}
 
 
-def finding(sku, *kinds, out_of_stock=False, ad_share=0.1, days_left=10):
+def finding(sku, *kinds, out_of_stock=False, ad_share=0.1, days_left=10, can_discount=False):
     return Finding(
         sku=sku, name="Кружка", kinds=set(kinds), urgent=False, loss=1000, ad_share=ad_share,
         days_left=0 if out_of_stock else days_left, lead_days=7, drop=None, out_of_stock=out_of_stock,
+        can_discount=can_discount,
     )
 
 
@@ -102,6 +103,10 @@ def test_numeric_sku_from_ai():
         (finding("KNIFE", "stock", days_left=4), ["заказать поставку и снизить рекламу", "заказать поставку"]),
         (PAN, ["снизить рекламу", "проверить карточку и цену"]),
         (finding("CURTAIN", "drop"), ["проверить карточку и цену", "наблюдать"]),
+        (finding("CLOCK", "slow"), ["проверить цену, карточку и отзывы"]),
+        (finding("CLOCK", "slow", can_discount=True), ["проверить цену, карточку и отзывы, попробовать скидку"]),
+        (finding("CLOCK", "slow", "drop"), ["проверить цену, карточку и отзывы"]),
+        (finding("HOOK", "ads", "slow"), ["снизить рекламу", "проверить цену, карточку и отзывы"]),
         (finding("VASE", "ads", "drop"), ["снизить рекламу", "проверить карточку и цену", "наблюдать"]),
     ],
 )

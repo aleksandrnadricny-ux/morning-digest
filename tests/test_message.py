@@ -23,8 +23,8 @@ def found():
 def test_digest(found):
     text = render(DAY, found, advise(found, {}), {"KRUZHKA-350": 3, "NOJ-5PR": 1})
     assert "Сводка за 08.10.2026" in text
-    assert "Ещё 2: SKOV-26, KRYUCHKI-6" in text
-    assert """4. KRUZHKA-350 Кружка керамическая 350 мл: 3-й день подряд
+    assert "Ещё 3: VAZA-ST20, SKOV-26, KRYUCHKI-6" in text
+    assert """5. KRUZHKA-350 Кружка керамическая 350 мл: 3-й день подряд
 Остатка на 13 дн., поставка идёт 10 дн. Пора заказывать. Реклама 23% выручки.
 Риск за неделю: около 10 000 ₽ прибыли
 → Заказать поставку и снизить рекламу.""" in text

@@ -14,19 +14,19 @@ def found():
     return analyze(*load(DATA / "sales.csv", DATA / "products.csv"))
 
 
-def analyze_mug(*days, lead_days=7):
+def analyze_mug(*days, lead_days=7, plan=None, cost=40):
     # days: (заказы, реклама, остаток), цена 100, прибыль с заказа 45
     sales = [
         Sale(date(2026, 10, 6 + i), "MUG", orders, orders * 100, ads, stock)
         for i, (orders, ads, stock) in enumerate(days)
     ]
-    return analyze(sales, {"MUG": Product("MUG", "Кружка", 40, 0.15, lead_days)})
+    return analyze(sales, {"MUG": Product("MUG", "Кружка", cost, 0.15, lead_days, plan)})
 
 
 def test_project_data(found):
     assert [(f.sku, round(f.loss)) for f in found] == [
-        ("NOJ-5PR", 40893), ("SHTORY-150", 26557), ("BOX-30L", 19058), ("KRUZHKA-350", 9973),
-        ("VAZA-ST20", 8553), ("SKOV-26", 8021), ("KRYUCHKI-6", 2753)]
+        ("NOJ-5PR", 40893), ("SHTORY-150", 26557), ("BOX-30L", 19058), ("CHASY-30BK", 11925),
+        ("KRUZHKA-350", 9973), ("VAZA-ST20", 8553), ("SKOV-26", 8021), ("KRYUCHKI-6", 2753)]
     assert {f.sku for f in found if f.urgent} == {"NOJ-5PR", "BOX-30L", "VAZA-ST20", "KRYUCHKI-6"}
 
 
@@ -38,7 +38,8 @@ def test_kinds(found):
         "BOX-30L": {"stock"},
         "VAZA-ST20": {"ads"},
         "SKOV-26": {"ads"},
-        "KRYUCHKI-6": {"ads"},
+        "KRYUCHKI-6": {"ads", "slow"},
+        "CHASY-30BK": {"slow"},
     }
 
 
@@ -117,3 +118,49 @@ def test_product_without_fresh_row_is_skipped():
 def test_uneven_orders_do_not_lose_a_day():
     [mug] = analyze_mug((17, 0, 319), (21, 0, 298), (18, 0, 280), lead_days=10)
     assert describe(mug) == ["Остатка на 15 дн., поставка идёт 10 дн. Пора заказывать."]
+
+
+def test_sells_worse_than_plan():
+    [mug] = analyze_mug((10, 0, 320), (10, 0, 310), (10, 0, 300), plan=15)
+    assert mug.kinds == {"slow"}
+    assert not mug.urgent
+    assert mug.can_discount
+    assert mug.loss == pytest.approx(5 * 45 * 7)
+    assert describe(mug) == [
+        "Продаётся хуже плана: запас ушёл бы за 20 дн., а хватит на 30 дн.", "Рекламы нет."]
+
+
+@pytest.mark.parametrize(
+    ("days", "plan"),
+    [
+        ([(10, 0, 320), (10, 0, 310), (10, 0, 300)], None),
+        ([(10, 0, 320), (10, 0, 310), (10, 0, 300)], 14),
+        ([(0, 0, 30), (1, 0, 29), (0, 0, 29)], 1),
+        ([(10, 0, 110), (0, 0, 0), (9, 0, 190)], 10),
+    ],
+    ids=["нет плана", "чуть хуже плана", "редкий товар", "день без товара"],
+)
+def test_not_worse_than_plan(days, plan):
+    assert analyze_mug(*days, plan=plan) == []
+
+
+def test_running_out_matters_more_than_plan():
+    [mug] = analyze_mug((1, 0, 5), (1, 0, 4), (1, 0, 3), plan=5)
+    assert mug.kinds == {"stock"}
+
+
+def test_drop_and_plan_are_one_finding():
+    [mug] = analyze_mug((10, 0, 300), (10, 0, 290), (4, 0, 286), plan=20)
+    assert mug.kinds == {"drop", "slow"}
+    assert mug.loss == pytest.approx(12 * 45 * 7)
+
+
+def test_no_discount_for_a_product_sold_at_a_loss():
+    [mug] = analyze_mug((3, 0, 90), (3, 0, 87), (3, 0, 84), plan=10, cost=95)
+    assert not mug.can_discount
+    assert mug.loss == 0
+
+
+def test_no_sales_are_mentioned_once(found):
+    hook = next(f for f in found if f.sku == "KRYUCHKI-6")
+    assert describe(hook) == ["Реклама идёт, продаж нет.", "По плану запас ушёл бы за 26 дн."]

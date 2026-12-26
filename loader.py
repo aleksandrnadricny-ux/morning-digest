@@ -7,7 +7,7 @@ from pathlib import Path
 DEFAULT_LEAD_DAYS = 7
 
 SALES_COLUMNS = ("дата", "sku", "заказы", "выручка", "реклама", "остаток")
-PRODUCT_COLUMNS = ("sku", "название", "себестоимость", "комиссия %", "срок поставки (дней)")
+PRODUCT_COLUMNS = ("sku", "название", "себестоимость", "комиссия %", "срок поставки (дней)", "план заказов в день")
 
 
 # Плохую строку не пропускаем: сводка по битым данным хуже, чем её отсутствие.
@@ -22,6 +22,7 @@ class Product:
     cost: float
     commission: float  # доля: 0.15 = 15%
     lead_days: int
+    plan_orders: float | None = None
 
 
 @dataclass(frozen=True)
@@ -47,6 +48,7 @@ def load(sales_path, products_path) -> tuple[list[Sale], dict[str, Product]]:
             cost=_number(row, "себестоимость", where),
             commission=_number(row, "комиссия %", where) / 100,
             lead_days=_integer(row, "срок поставки (дней)", where) if lead else DEFAULT_LEAD_DAYS,
+            plan_orders=_number(row, "план заказов в день", where) if row["план заказов в день"] else None,
         )
 
     sales, seen = [], set()

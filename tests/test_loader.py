@@ -7,7 +7,7 @@ from loader import DataError, load
 
 DATA = Path(__file__).parent.parent / "data"
 SALES = "дата,sku,заказы,выручка,реклама,остаток\n"
-PRODUCTS = "sku,название,себестоимость,комиссия %,срок поставки (дней)\nKRUZHKA-350,Кружка,140,15,10\n"
+PRODUCTS = "sku,название,себестоимость,комиссия %,срок поставки (дней),план заказов в день\nKRUZHKA-350,Кружка,140,15,10,20\n"
 
 
 def load_text(tmp_path, sales, products=PRODUCTS, encoding="utf-8"):
@@ -75,6 +75,14 @@ def test_empty_lead_time_becomes_seven_days(tmp_path):
         PRODUCTS.replace("15,10", "15,"),
     )
     assert products["KRUZHKA-350"].lead_days == 7
+
+
+def test_empty_plan_means_no_plan(tmp_path):
+    row = SALES + "06.10.2026,KRUZHKA-350,18,6120,1450,40\n"
+    _, with_plan = load_text(tmp_path, row)
+    _, without_plan = load_text(tmp_path, row, PRODUCTS.replace("10,20", "10,"))
+    assert with_plan["KRUZHKA-350"].plan_orders == 20
+    assert without_plan["KRUZHKA-350"].plan_orders is None
 
 
 def test_missing_column_is_named(tmp_path):

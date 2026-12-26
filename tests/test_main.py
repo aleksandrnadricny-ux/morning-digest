@@ -28,7 +28,7 @@ def saved(app):
 def test_dry_run_without_keys(app, capsys):
     assert main.main(["--dry-run"]) == 0
     assert "NOJ-5PR" in capsys.readouterr().out
-    assert saved(app) == 7
+    assert saved(app) == 8
 
 
 def test_no_telegram_settings(app, capsys):
@@ -63,7 +63,7 @@ def test_send_failure_keeps_history_and_hides_token(app, capsys, monkeypatch, po
     output = capsys.readouterr()
     assert "Telegram" in output.err
     assert "SECRET" not in output.out + output.err
-    assert saved(app) == 7
+    assert saved(app) == 8
 
 
 def test_missing_product_gets_into_digest(app, capsys, monkeypatch):
