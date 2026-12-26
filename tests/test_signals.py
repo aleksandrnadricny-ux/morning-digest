@@ -85,3 +85,9 @@ def test_drop_starts_at_30_percent(last_day, is_drop):
 @pytest.mark.parametrize(("before", "last_day", "is_drop"), [(10, 5, True), (9, 5, False)])
 def test_drop_needs_five_missing_orders(before, last_day, is_drop):
     assert bool(analyze_mug((before, 0, 1000), (last_day, 0, 900))) == is_drop
+
+
+def test_product_without_fresh_row_is_skipped():
+    sales, products = load(DATA / "sales.csv", DATA / "products.csv")
+    fresh = [s for s in sales if s.sku != "KNIFE-09" or s.date < date(2026, 10, 8)]
+    assert "KNIFE-09" not in {f.sku for f in analyze(fresh, products)}

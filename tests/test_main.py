@@ -64,3 +64,13 @@ def test_send_failure_keeps_history_and_hides_token(app, capsys, monkeypatch, po
     assert "Telegram" in output.err
     assert "SECRET" not in output.out + output.err
     assert saved(app) == 7
+
+
+def test_missing_product_gets_into_digest(app, capsys, monkeypatch):
+    rows = main.SALES.read_text(encoding="utf-8").splitlines(keepends=True)
+    (app / "sales.csv").write_text(
+        "".join(r for r in rows if not r.startswith("08.10.2026,KNIFE-09")), encoding="utf-8"
+    )
+    monkeypatch.setattr(main, "SALES", app / "sales.csv")
+    assert main.main(["--dry-run"]) == 0
+    assert "Нет данных за этот день: KNIFE-09" in capsys.readouterr().out

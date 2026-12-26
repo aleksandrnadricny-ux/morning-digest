@@ -28,11 +28,37 @@ def analyze(sales, products) -> list[Finding]:
     for sale in sorted(sales, key=lambda s: s.date):
         by_sku[sale.sku].append(sale)
 
-    findings = [_check(products[sku], days) for sku, days in by_sku.items()]
+    # Товар без строки за последний день не считаем: совет вышел бы по старым цифрам.
+    last_day = max(sale.date for sale in sales)
+    findings = [
+        _check_product(products[sku], days) for sku, days in by_sku.items() if days[-1].date == last_day
+    ]
     return sorted((f for f in findings if f.kinds), key=lambda f: -f.loss)
 
 
-def _check(product, days):
+def describe(finding) -> list[str]:
+    facts = []
+    if "stock" in finding.kinds:
+        if finding.out_of_stock:
+            stock = "Товар закончился"
+        elif finding.days_left < 1:
+            stock = "Остатка меньше чем на день"
+        else:
+            stock = f"Остатка на {int(finding.days_left)} дн."
+        facts.append(f"{stock}, поставка идёт {finding.lead_days} дн.")
+    if "ads" in finding.kinds:
+        if finding.ad_share is None:
+            facts.append("Реклама идёт, продаж нет.")
+        else:
+            facts.append(f"Реклама {finding.ad_share:.0%} выручки.")
+    elif finding.out_of_stock and finding.ad_share != 0:
+        facts.append("Реклама не выключена.")
+    if "drop" in finding.kinds:
+        facts.append(f"Заказов на {finding.drop:.0%} меньше обычного.")
+    return facts
+
+
+def _check_product(product, days):
     revenue = sum(d.revenue for d in days)
     ads = sum(d.ads for d in days)
     orders = sum(d.orders for d in days)

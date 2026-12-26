@@ -37,7 +37,8 @@ def main(argv=None) -> int:
         findings = analyze(sales, products)
         advice = advise(findings, settings)
         save(DB_FILE, day, findings, advice)
-        text = render(day, findings, advice, streaks(DB_FILE, day))
+        no_data = sorted(products.keys() - {sale.sku for sale in sales if sale.date == day})
+        text = render(day, findings, advice, streaks(DB_FILE, day), no_data)
         print(text)
         if not args.dry_run:
             send(text, token, chat_id)

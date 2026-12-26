@@ -6,7 +6,7 @@ from pathlib import Path
 
 import requests
 
-from signals import MAX_SHOWN
+from signals import MAX_SHOWN, describe
 
 URL = "https://ai.api.cloud.yandex.net/v1/chat/completions"
 PROMPT = Path(__file__).parent / "prompts" / "advice.md"
@@ -131,7 +131,7 @@ def _ask(findings, settings):
             "temperature": 0.3,
             "messages": [
                 {"role": "system", "content": PROMPT.read_text(encoding="utf-8")},
-                {"role": "user", "content": json.dumps(_describe(findings), ensure_ascii=False)},
+                {"role": "user", "content": json.dumps(_products_for_ai(findings), ensure_ascii=False)},
             ],
             "response_format": {"type": "json_schema", "json_schema": {"name": "advice", "schema": SCHEMA}},
         },
@@ -144,36 +144,17 @@ def _ask(findings, settings):
         raise ValueError("в ответе нет текста") from error
 
 
-def _describe(findings):
+def _products_for_ai(findings):
     return [
         {
             "sku": f.sku,
             "название": f.name,
-            "проблемы": _problems(f),
+            "проблемы": describe(f),
             "срочно": f.urgent,
             "allowed_actions": allowed_actions(f),
         }
         for f in findings
     ]
-
-
-def _problems(finding):
-    problems = []
-    if "stock" in finding.kinds:
-        if finding.out_of_stock:
-            problems.append(f"товар закончился, поставка идёт {finding.lead_days} дн.")
-        else:
-            problems.append(f"остатка на {finding.days_left:.1f} дн., поставка идёт {finding.lead_days} дн.")
-    if "ads" in finding.kinds:
-        if finding.ad_share is None:
-            problems.append("реклама идёт, продаж нет")
-        else:
-            problems.append(f"реклама забирает {finding.ad_share:.0%} выручки")
-    elif finding.out_of_stock and finding.ad_share != 0:
-        problems.append("реклама не выключена")
-    if "drop" in finding.kinds:
-        problems.append(f"заказы за последний день упали на {finding.drop:.0%}, товар в наличии")
-    return problems
 
 
 def _template(findings):

@@ -84,3 +84,12 @@ def test_refusal_without_json(monkeypatch):
     monkeypatch.setattr(message.requests, "post", lambda url, **kwargs: reply(502, b"<html>"))
     with pytest.raises(SendError, match="502"):
         send("Привет", TOKEN, "42")
+
+
+def test_products_without_fresh_data_are_named(found):
+    assert "Нет данных за этот день: LAMP-01, RUG-06" in render(DAY, found, advise(found, {}), {}, ["LAMP-01", "RUG-06"])
+    assert "Нет данных за этот день: LAMP-01" in render(DAY, [], [], {}, ["LAMP-01"])
+
+
+def test_sold_out_product_with_ads(found):
+    assert "Товар закончился, поставка идёт 7 дн. Реклама не выключена." in render(DAY, found, advise(found, {}), {})
