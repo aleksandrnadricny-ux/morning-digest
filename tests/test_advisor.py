@@ -34,7 +34,6 @@ GOOD = answer(MUG_ITEM, PAN_ITEM)
 
 @pytest.fixture
 def yandex(monkeypatch):
-    # Отвечает по очереди тем, что лежит в replies, и запоминает запросы.
     class FakeYandex:
         replies = []
         requests = []

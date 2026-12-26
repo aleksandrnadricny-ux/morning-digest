@@ -21,20 +21,20 @@ def found():
 
 
 def test_digest(found):
-    text = render(DAY, found, advise(found, {}), {"MUG-12": 3, "KNIFE-09": 1})
+    text = render(DAY, found, advise(found, {}), {"KRUZHKA-350": 3, "NOJ-5PR": 1})
     assert "Сводка за 08.10.2026" in text
-    assert "Ещё 2: PAN-07, HOOK-10" in text
-    assert """3. MUG-12 Кружка керамическая: срочно, 3-й день подряд
-Остатка на 2 дн., поставка идёт 10 дн. Реклама 24% выручки.
-Риск: около 21 000 ₽ прибыли
+    assert "Ещё 2: SKOV-26, KRYUCHKI-6" in text
+    assert """3. KRUZHKA-350 Кружка керамическая 350 мл: срочно, 3-й день подряд
+Остатка на 2 дн., поставка идёт 10 дн. Реклама 23% выручки.
+Риск: около 22 000 ₽ прибыли
 → Заказать поставку и снизить рекламу.""" in text
-    assert "1. KNIFE-09 Набор ножей\n" in text
+    assert "1. NOJ-5PR Набор ножей, 5 шт\n" in text
     assert "Товар закончился, поставка идёт 7 дн." in text
     assert "Заказов на 43% меньше обычного." in text
 
 
 def test_ads_without_sales(found):
-    hook = [f for f in found if f.sku == "HOOK-10"]
+    hook = [f for f in found if f.sku == "KRYUCHKI-6"]
     assert "Реклама идёт, продаж нет." in render(DAY, hook, advise(hook, {}), {})
 
 
@@ -87,8 +87,8 @@ def test_refusal_without_json(monkeypatch):
 
 
 def test_products_without_fresh_data_are_named(found):
-    assert "Нет данных за этот день: LAMP-01, RUG-06" in render(DAY, found, advise(found, {}), {}, ["LAMP-01", "RUG-06"])
-    assert "Нет данных за этот день: LAMP-01" in render(DAY, [], [], {}, ["LAMP-01"])
+    assert "Нет данных за этот день: LAMPA-SB12, KOVRIK-6090" in render(DAY, found, advise(found, {}), {}, ["LAMPA-SB12", "KOVRIK-6090"])
+    assert "Нет данных за этот день: LAMPA-SB12" in render(DAY, [], [], {}, ["LAMPA-SB12"])
 
 
 def test_sold_out_product_with_ads(found):

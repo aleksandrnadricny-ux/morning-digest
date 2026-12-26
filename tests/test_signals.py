@@ -25,40 +25,40 @@ def analyze_mug(*days, lead_days=7):
 
 def test_project_data(found):
     assert [(f.sku, round(f.loss)) for f in found] == [
-        ("KNIFE-09", 50400), ("CURTAIN-02", 27405), ("MUG-12", 20860),
-        ("BOX-04", 20020), ("VASE-05", 8330), ("PAN-07", 7875), ("HOOK-10", 2800)]
-    assert {f.sku for f in found if f.urgent} == {"MUG-12", "BOX-04", "VASE-05", "HOOK-10"}
+        ("NOJ-5PR", 46345), ("SHTORY-150", 26557), ("KRUZHKA-350", 21576),
+        ("BOX-30L", 19058), ("VAZA-ST20", 8553), ("SKOV-26", 8021), ("KRYUCHKI-6", 2753)]
+    assert {f.sku for f in found if f.urgent} == {"KRUZHKA-350", "BOX-30L", "VAZA-ST20", "KRYUCHKI-6"}
 
 
 def test_kinds(found):
     assert {f.sku: f.kinds for f in found} == {
-        "KNIFE-09": {"stock"},
-        "CURTAIN-02": {"drop"},
-        "MUG-12": {"ads", "stock"},
-        "BOX-04": {"stock"},
-        "VASE-05": {"ads"},
-        "PAN-07": {"ads"},
-        "HOOK-10": {"ads"},
+        "NOJ-5PR": {"stock"},
+        "SHTORY-150": {"drop"},
+        "KRUZHKA-350": {"ads", "stock"},
+        "BOX-30L": {"stock"},
+        "VAZA-ST20": {"ads"},
+        "SKOV-26": {"ads"},
+        "KRYUCHKI-6": {"ads"},
     }
 
 
 def test_numbers_for_the_digest(found):
     by_sku = {f.sku: f for f in found}
-    assert by_sku["MUG-12"].days_left == pytest.approx(40 / 18)
-    assert by_sku["MUG-12"].ad_share == pytest.approx(4350 / 18360)
-    assert by_sku["MUG-12"].lead_days == 10
-    assert by_sku["CURTAIN-02"].drop == pytest.approx(9 / 21)
+    assert by_sku["KRUZHKA-350"].days_left == pytest.approx(41 / (56 / 3))
+    assert by_sku["KRUZHKA-350"].ad_share == pytest.approx(4365 / 18850)
+    assert by_sku["KRUZHKA-350"].lead_days == 10
+    assert by_sku["SHTORY-150"].drop == pytest.approx(9 / 21)
 
 
 def test_out_of_stock_is_not_a_drop(found):
-    box = next(f for f in found if f.sku == "BOX-04")
+    box = next(f for f in found if f.sku == "BOX-30L")
     assert box.out_of_stock
     assert box.days_left == 0
     assert box.drop is None
 
 
 def test_no_sales_means_no_stock_forecast(found):
-    hook = next(f for f in found if f.sku == "HOOK-10")
+    hook = next(f for f in found if f.sku == "KRYUCHKI-6")
     assert hook.days_left is None
     assert hook.ad_share is None
 
@@ -89,5 +89,5 @@ def test_drop_needs_five_missing_orders(before, last_day, is_drop):
 
 def test_product_without_fresh_row_is_skipped():
     sales, products = load(DATA / "sales.csv", DATA / "products.csv")
-    fresh = [s for s in sales if s.sku != "KNIFE-09" or s.date < date(2026, 10, 8)]
-    assert "KNIFE-09" not in {f.sku for f in analyze(fresh, products)}
+    fresh = [s for s in sales if s.sku != "NOJ-5PR" or s.date < date(2026, 10, 8)]
+    assert "NOJ-5PR" not in {f.sku for f in analyze(fresh, products)}

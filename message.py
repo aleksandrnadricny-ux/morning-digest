@@ -66,6 +66,6 @@ def _product_text(finding, advice, streak):
 
 
 def _money(value):
-    # Оценка грубая, поэтому оставляем две значащие цифры: 20 860 → 21 000.
+    # Оценка грубая, поэтому оставляем две значащие цифры: 21 576 → 22 000.
     rounded = int(float(f"{value:.2g}"))
     return f"{rounded:,} ₽".replace(",", " ")
