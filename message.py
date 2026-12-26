@@ -37,7 +37,7 @@ def send(text, token, chat_id):
             timeout=TIMEOUT,
         )
     except requests.RequestException as error:
-        # В тексте ошибки requests есть адрес с токеном, поэтому показываем только её тип.
+        # В тексте ошибки requests есть адрес с токеном, поэтому наружу идёт только её тип.
         raise SendError(f"Telegram недоступен: {type(error).__name__}") from None
     if not response.ok:
         try:
@@ -66,6 +66,6 @@ def _product_text(finding, advice, streak):
 
 
 def _money(value):
-    # Оценка грубая, поэтому оставляем две значащие цифры: 21 576 → 22 000.
+    # Оценка грубая, поэтому хватит двух значащих цифр: 21 576 → 22 000.
     rounded = int(float(f"{value:.2g}"))
     return f"{rounded:,} ₽".replace(",", " ")

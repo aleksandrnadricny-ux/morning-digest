@@ -89,7 +89,7 @@ def _check_product(product, days):
     last = days[-1]
     kinds, losses, urgent = set(), [], False
 
-    # Копейки округляем, иначе ровно 15% может оказаться «больше» из-за float.
+    # Без округления ровно 15% может оказаться «больше» из-за float.
     extra_ads = round(ads - revenue * AD_SHARE_LIMIT, 2)
     if extra_ads > 0:
         kinds.add("ads")

@@ -51,7 +51,7 @@
 <text x="831.0" y="322" class="n" text-anchor="start">снова ошибка</text>
 <text x="831.0" y="337" class="n" text-anchor="start">или нет ключа</text>
 <text x="351.0" y="134" class="n" text-anchor="middle">ошибка: стоп,</text>
-<text x="351.0" y="150" class="n" text-anchor="middle">называем строку</text>
+<text x="351.0" y="150" class="n" text-anchor="middle">с номером строки</text>
 <rect x="20" y="372" width="16" height="16" rx="3" fill="#eaf1fb" stroke="#4a78b5"/><text x="44" y="385" class="n" text-anchor="start">считает и проверяет код</text>
 <rect x="20" y="398" width="16" height="16" rx="3" fill="#fff0dc" stroke="#d9822b"/><text x="44" y="411" class="n" text-anchor="start">советует ИИ</text>
 
