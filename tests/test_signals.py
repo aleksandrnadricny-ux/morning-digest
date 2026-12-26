@@ -116,3 +116,8 @@ def test_product_without_fresh_row_is_skipped():
     sales, products = load(DATA / "sales.csv", DATA / "products.csv")
     fresh = [s for s in sales if s.sku != "NOJ-5PR" or s.date < date(2026, 10, 8)]
     assert "NOJ-5PR" not in {f.sku for f in analyze(fresh, products)}
+
+
+def test_uneven_orders_do_not_lose_a_day():
+    [mug] = analyze_mug((17, 0, 319), (21, 0, 298), (18, 0, 280), lead_days=10)
+    assert describe(mug) == ["Остатка на 15 дн., поставка идёт 10 дн. Пора заказывать."]

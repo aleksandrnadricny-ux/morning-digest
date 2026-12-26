@@ -84,7 +84,7 @@ def _check_product(product, days):
         urgent = orders * unit_profit < ads
 
     daily_orders = _average_orders(days)
-    days_left = last.stock / daily_orders if daily_orders else None
+    days_left = round(last.stock / daily_orders, 9) if daily_orders else None
     if days_left is not None and days_left <= product.lead_days + ORDER_AHEAD_DAYS:
         kinds.add("stock")
         # Сколько дней продаж добавит к простою ещё одна неделя без заказа.
