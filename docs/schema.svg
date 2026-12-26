@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 455" width="960" height="455" font-family="Segoe UI, Arial, sans-serif">
+<defs><marker id="m" viewBox="0 0 8 8" refX="1" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#555"/></marker></defs>
+<style>.t{font-size:15px;font-weight:600;fill:#222;text-anchor:middle}.s{font-size:13px;fill:#444;text-anchor:middle}.n{font-size:12px;fill:#666}.a{fill:none;stroke:#555;stroke-width:1.5;marker-end:url(#m)}</style>
+<rect width="960" height="455" fill="#fff"/>
+<rect x="20" y="30" width="190" height="84" rx="8" fill="#f3f3f3" stroke="#8a8a8a" stroke-width="1.5"/>
+<text x="115.0" y="58" class="t">Две таблицы CSV</text>
+<text x="115.0" y="78" class="s">продажи и реклама,</text>
+<text x="115.0" y="96" class="s">справочник товаров</text>
+<rect x="256" y="30" width="190" height="84" rx="8" fill="#eaf1fb" stroke="#4a78b5" stroke-width="1.5"/>
+<text x="351.0" y="58" class="t">Проверка таблиц</text>
+<text x="351.0" y="78" class="s">даты, числа, дубли,</text>
+<text x="351.0" y="96" class="s">лишние ячейки</text>
+<rect x="492" y="30" width="190" height="84" rx="8" fill="#eaf1fb" stroke="#4a78b5" stroke-width="1.5"/>
+<text x="587.0" y="58" class="t">Расчёт</text>
+<text x="587.0" y="78" class="s">сигналы, срочность,</text>
+<text x="587.0" y="96" class="s">риск в рублях</text>
+<rect x="728" y="30" width="190" height="84" rx="8" fill="#fff0dc" stroke="#d9822b" stroke-width="1.5"/>
+<text x="823.0" y="58" class="t">YandexGPT</text>
+<text x="823.0" y="78" class="s">выбирает действие,</text>
+<text x="823.0" y="96" class="s">объясняет без цифр</text>
+<rect x="728" y="200" width="190" height="84" rx="8" fill="#eaf1fb" stroke="#4a78b5" stroke-width="1.5"/>
+<text x="823.0" y="228" class="t">Проверка ответа</text>
+<text x="823.0" y="248" class="s">товары, действия,</text>
+<text x="823.0" y="266" class="s">нет ли цифр</text>
+<rect x="492" y="200" width="190" height="84" rx="8" fill="#eaf1fb" stroke="#4a78b5" stroke-width="1.5"/>
+<text x="587.0" y="228" class="t">История</text>
+<text x="587.0" y="248" class="s">SQLite: чтобы писать</text>
+<text x="587.0" y="266" class="s">«3-й день подряд»</text>
+<rect x="256" y="200" width="190" height="84" rx="8" fill="#eaf1fb" stroke="#4a78b5" stroke-width="1.5"/>
+<text x="351.0" y="228" class="t">Сводка</text>
+<text x="351.0" y="248" class="s">5 главных товаров,</text>
+<text x="351.0" y="266" class="s">числа вставляет код</text>
+<rect x="20" y="200" width="190" height="84" rx="8" fill="#f3f3f3" stroke="#8a8a8a" stroke-width="1.5"/>
+<text x="115.0" y="234" class="t">Telegram</text>
+<text x="115.0" y="256" class="s">менеджеру утром</text>
+<rect x="728" y="350" width="190" height="84" rx="8" fill="#eaf1fb" stroke="#4a78b5" stroke-width="1.5"/>
+<text x="823.0" y="378" class="t">Шаблон</text>
+<text x="823.0" y="398" class="s">совет без ИИ,</text>
+<text x="823.0" y="416" class="s">с пометкой в сводке</text>
+<path d="M210 72.0 L249 72.0" class="a"/>
+<path d="M446 72.0 L485 72.0" class="a"/>
+<path d="M682 72.0 L721 72.0" class="a"/>
+<path d="M798 114 L798 193" class="a"/>
+<path d="M858 200 L858 121" class="a"/>
+<path d="M728 242.0 L689 242.0" class="a"/>
+<path d="M492 242.0 L453 242.0" class="a"/>
+<path d="M256 242.0 L217 242.0" class="a"/>
+<path d="M823.0 284 L823.0 343" class="a"/>
+<path d="M728 392.0 L587.0 392.0 L587.0 291" class="a"/>
+<text x="866" y="162" class="n" text-anchor="start">ошибка: ещё раз</text>
+<text x="831.0" y="322" class="n" text-anchor="start">снова ошибка</text>
+<text x="831.0" y="337" class="n" text-anchor="start">или нет ключа</text>
+<text x="351.0" y="134" class="n" text-anchor="middle">ошибка: стоп,</text>
+<text x="351.0" y="150" class="n" text-anchor="middle">называем строку</text>
+<rect x="20" y="372" width="16" height="16" rx="3" fill="#eaf1fb" stroke="#4a78b5"/><text x="44" y="385" class="n" text-anchor="start">считает и проверяет код</text>
+<rect x="20" y="398" width="16" height="16" rx="3" fill="#fff0dc" stroke="#d9822b"/><text x="44" y="411" class="n" text-anchor="start">советует ИИ</text>
+
+</svg>
