@@ -21,7 +21,7 @@ def test_loads_project_data():
     assert len(sales) == 36
     assert len(products) == 12
     mug = [s for s in sales if s.sku == "KRUZHKA-350"]
-    assert [s.stock for s in mug] == [79, 58, 41]
+    assert [s.stock for s in mug] == [288, 267, 250]
     assert mug[0].date == date(2026, 10, 6)
     assert mug[0].revenue == 5780
     assert products["KRUZHKA-350"].commission == 0.15

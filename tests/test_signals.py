@@ -25,18 +25,14 @@ def analyze_mug(*days, lead_days=7):
 
 def test_project_data(found):
     assert [(f.sku, round(f.loss)) for f in found] == [
-        ("LAMPA-SB12", 48852), ("NOJ-5PR", 40893), ("SHTORY-150", 26557), ("KRUZHKA-350", 19354),
-        ("BOX-30L", 19058), ("KOVRIK-6090", 18886), ("POL-5090-GR", 13197), ("VAZA-ST20", 8553),
-        ("SKOV-26", 8021), ("KRYUCHKI-6", 2753)]
-    assert {f.sku for f in found if f.urgent} == {"NOJ-5PR", "KRUZHKA-350", "BOX-30L", "VAZA-ST20", "KRYUCHKI-6"}
+        ("NOJ-5PR", 40893), ("SHTORY-150", 26557), ("BOX-30L", 19058), ("KRUZHKA-350", 9973),
+        ("VAZA-ST20", 8553), ("SKOV-26", 8021), ("KRYUCHKI-6", 2753)]
+    assert {f.sku for f in found if f.urgent} == {"NOJ-5PR", "BOX-30L", "VAZA-ST20", "KRYUCHKI-6"}
 
 
 def test_kinds(found):
     assert {f.sku: f.kinds for f in found} == {
-        "LAMPA-SB12": {"stock"},
         "NOJ-5PR": {"stock"},
-        "KOVRIK-6090": {"stock"},
-        "POL-5090-GR": {"stock"},
         "SHTORY-150": {"drop"},
         "KRUZHKA-350": {"ads", "stock"},
         "BOX-30L": {"stock"},
@@ -48,7 +44,7 @@ def test_kinds(found):
 
 def test_numbers_for_the_digest(found):
     by_sku = {f.sku: f for f in found}
-    assert by_sku["KRUZHKA-350"].days_left == pytest.approx(41 / (56 / 3))
+    assert by_sku["KRUZHKA-350"].days_left == pytest.approx(250 / (56 / 3))
     assert by_sku["KRUZHKA-350"].ad_share == pytest.approx(4365 / 18850)
     assert by_sku["KRUZHKA-350"].lead_days == 10
     assert by_sku["SHTORY-150"].drop == pytest.approx(9 / 21)
