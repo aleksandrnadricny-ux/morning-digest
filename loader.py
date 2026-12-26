@@ -7,7 +7,7 @@ from pathlib import Path
 DEFAULT_LEAD_DAYS = 7
 
 SALES_COLUMNS = ("дата", "sku", "заказы", "выручка", "реклама", "остаток")
-PRODUCT_COLUMNS = ("sku", "название", "себестоимость", "комиссия_%", "срок_поставки_дней")
+PRODUCT_COLUMNS = ("sku", "название", "себестоимость", "комиссия %", "срок поставки (дней)")
 
 
 # Плохую строку не пропускаем: сводка по битым данным хуже, чем её отсутствие.
@@ -40,13 +40,13 @@ def load(sales_path, products_path) -> tuple[list[Sale], dict[str, Product]]:
         sku = _sku(row, where)
         if sku in products:
             raise DataError(f"{where}: товар {sku} уже есть в справочнике")
-        lead = row["срок_поставки_дней"]
+        lead = row["срок поставки (дней)"]
         products[sku] = Product(
             sku=sku,
             name=row["название"] or sku,
             cost=_number(row, "себестоимость", where),
-            commission=_number(row, "комиссия_%", where) / 100,
-            lead_days=_integer(row, "срок_поставки_дней", where) if lead else DEFAULT_LEAD_DAYS,
+            commission=_number(row, "комиссия %", where) / 100,
+            lead_days=_integer(row, "срок поставки (дней)", where) if lead else DEFAULT_LEAD_DAYS,
         )
 
     sales, seen = [], set()

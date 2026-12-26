@@ -7,7 +7,7 @@ from loader import DataError, load
 
 DATA = Path(__file__).parent.parent / "data"
 SALES = "дата,sku,заказы,выручка,реклама,остаток\n"
-PRODUCTS = "sku,название,себестоимость,комиссия_%,срок_поставки_дней\nKRUZHKA-350,Кружка,140,15,10\n"
+PRODUCTS = "sku,название,себестоимость,комиссия %,срок поставки (дней)\nKRUZHKA-350,Кружка,140,15,10\n"
 
 
 def load_text(tmp_path, sales, products=PRODUCTS, encoding="utf-8"):
