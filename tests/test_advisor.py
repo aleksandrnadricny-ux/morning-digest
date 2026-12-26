@@ -35,8 +35,8 @@ GOOD = answer(MUG_ITEM, PAN_ITEM)
 @pytest.fixture
 def yandex(monkeypatch):
     class FakeYandex:
-        replies = []
-        requests = []
+        def __init__(self):
+            self.replies, self.requests = [], []
 
         def post(self, url, **kwargs):
             self.requests.append({"url": url, **kwargs})
@@ -51,7 +51,6 @@ def yandex(monkeypatch):
             return response
 
     fake = FakeYandex()
-    fake.replies, fake.requests = [], []
     monkeypatch.setattr(advisor.requests, "post", fake.post)
     return fake
 

@@ -87,7 +87,8 @@ def test_refusal_without_json(monkeypatch):
 
 
 def test_products_without_fresh_data_are_named(found):
-    assert "Нет данных за этот день: LAMPA-SB12, KOVRIK-6090" in render(DAY, found, advise(found, {}), {}, ["LAMPA-SB12", "KOVRIK-6090"])
+    text = render(DAY, found, advise(found, {}), {}, ["LAMPA-SB12", "KOVRIK-6090"])
+    assert "Нет данных за этот день: LAMPA-SB12, KOVRIK-6090" in text
     assert "Нет данных за этот день: LAMPA-SB12" in render(DAY, [], [], {}, ["LAMPA-SB12"])
 
 

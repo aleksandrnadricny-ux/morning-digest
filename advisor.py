@@ -148,9 +148,9 @@ def _products_for_ai(findings):
     return [
         {
             "sku": f.sku,
-            "название": f.name,
-            "проблемы": describe(f),
-            "срочно": f.urgent,
+            "name": f.name,
+            "problems": describe(f),
+            "urgent": f.urgent,
             "allowed_actions": allowed_actions(f),
         }
         for f in findings
