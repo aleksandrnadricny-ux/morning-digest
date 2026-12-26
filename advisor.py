@@ -79,10 +79,12 @@ def advise(findings, settings) -> list[Advice]:
 def allowed_actions(finding) -> list[str]:
     actions = []
     if "stock" in finding.kinds:
-        late_with_ads = finding.order_is_late and finding.ad_share != 0
-        if "ads" in finding.kinds or late_with_ads:
+        if "ads" in finding.kinds:
             actions.append(ORDER_AND_CUT_ADS)
-        actions.append(ORDER)
+        elif finding.order_is_late and finding.ad_share != 0:
+            actions += [ORDER_AND_CUT_ADS, ORDER]
+        else:
+            actions.append(ORDER)
     elif "ads" in finding.kinds:
         actions += [CUT_ADS, CHECK_CARD]
     if "drop" in finding.kinds:

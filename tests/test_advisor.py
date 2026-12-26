@@ -21,7 +21,7 @@ MUG = finding("MUG", "ads", "stock")
 PAN = finding("PAN", "ads")
 FOUND = [MUG, PAN]
 
-MUG_ITEM = {"sku": "MUG", "action": "заказать поставку", "reason": "Товар скоро закончится."}
+MUG_ITEM = {"sku": "MUG", "action": "заказать поставку и снизить рекламу", "reason": "Товар скоро закончится."}
 PAN_ITEM = {"sku": "PAN", "action": "снизить рекламу", "reason": "Реклама съедает прибыль."}
 
 
@@ -58,7 +58,7 @@ def yandex(monkeypatch):
 def test_good_answer_keeps_findings_order():
     advice = validate(answer(PAN_ITEM, MUG_ITEM), FOUND)
     assert [(a.sku, a.action, a.source) for a in advice] == [
-        ("MUG", "заказать поставку", "ai"),
+        ("MUG", "заказать поставку и снизить рекламу", "ai"),
         ("PAN", "снизить рекламу", "ai"),
     ]
 
@@ -74,6 +74,7 @@ def test_good_answer_keeps_findings_order():
         answer(MUG_ITEM, {**PAN_ITEM, "reason": "Дорого. " * 50}),
         answer(MUG_ITEM, {**PAN_ITEM, "action": "заказать поставку"}),
         answer(MUG_ITEM, {"sku": "PAN", "action": "снизить рекламу"}),
+        answer({**MUG_ITEM, "action": "заказать поставку"}, PAN_ITEM),
         answer(MUG_ITEM, "PAN"),
         "[]",
         "null",
@@ -94,7 +95,7 @@ def test_numeric_sku_from_ai():
 @pytest.mark.parametrize(
     ("found", "actions"),
     [
-        (MUG, ["заказать поставку и снизить рекламу", "заказать поставку"]),
+        (MUG, ["заказать поставку и снизить рекламу"]),
         (finding("BOX", "stock", out_of_stock=True), ["заказать поставку и снизить рекламу", "заказать поставку"]),
         (finding("BOX", "stock", out_of_stock=True, ad_share=0), ["заказать поставку"]),
         (finding("KNIFE", "stock"), ["заказать поставку"]),
